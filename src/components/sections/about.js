@@ -118,12 +118,12 @@ const About = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
     sr.reveal(revealContainer.current, srConfig());
-  }, []);
+  }, [prefersReducedMotion]);
 
   const skills = ['Python', 'TensorFlow/PyTorch', 'scikit-learn', 'MLOps', 'Docker', 'FastAPI'];
 

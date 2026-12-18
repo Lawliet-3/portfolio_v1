@@ -1,51 +1,49 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Helmet } from 'react-helmet';
-import { useLocation } from '@reach/router';
 import { useStaticQuery, graphql } from 'gatsby';
 
-// https://www.gatsbyjs.com/docs/add-seo-component/
-
-const Head = ({ title, description, image }) => {
-  const { pathname } = useLocation();
-
-  const { site } = useStaticQuery(
-    graphql`
-      query {
-        site {
-          siteMetadata {
-            defaultTitle: title
-            defaultDescription: description
-            siteUrl
-            defaultImage: image
-            twitterUsername
-          }
+const Head = ({ title, description, image, pathname }) => {
+  const { site } = useStaticQuery(graphql`
+    query {
+      site {
+        siteMetadata {
+          defaultTitle: title
+          defaultDescription: description
+          siteUrl
+          defaultImage: image
+          twitterUsername
         }
       }
-    `,
-  );
+    }
+  `);
 
-  const {
-    defaultTitle,
-    defaultDescription,
-    siteUrl,
-    defaultImage,
-    twitterUsername,
-  } = site.siteMetadata;
+  const { defaultTitle, defaultDescription, siteUrl, defaultImage, twitterUsername } =
+    site.siteMetadata;
+
+  const normalizedSiteUrl = siteUrl.replace(/\/$/, '');
+  const basePath = new URL(normalizedSiteUrl).pathname.replace(/\/$/, '');
+  const rawPath = pathname || '/';
+  const normalizedPath =
+    basePath && (rawPath === basePath || rawPath.startsWith(`${basePath}/`))
+      ? rawPath.slice(basePath.length) || '/'
+      : rawPath;
+  const pageUrl = `${normalizedSiteUrl}${
+    normalizedPath.startsWith('/') ? normalizedPath : `/${normalizedPath}`
+  }`;
 
   const seo = {
-    title: title || defaultTitle,
+    title: title ? `${title} | ${defaultTitle}` : defaultTitle,
     description: description || defaultDescription,
-    image: `${siteUrl}${image || defaultImage}`,
-    url: `${siteUrl}${pathname}`,
+    image: `${normalizedSiteUrl}${image || defaultImage}`,
+    url: pageUrl,
   };
 
   return (
-    <Helmet title={title} defaultTitle={seo.title} titleTemplate={`%s | ${defaultTitle}`}>
-      <html lang="en" />
-
+    <>
+      <title>{seo.title}</title>
       <meta name="description" content={seo.description} />
       <meta name="image" content={seo.image} />
+      <link rel="canonical" href={seo.url} />
 
       <meta property="og:title" content={seo.title} />
       <meta property="og:description" content={seo.description} />
@@ -58,9 +56,7 @@ const Head = ({ title, description, image }) => {
       <meta name="twitter:title" content={seo.title} />
       <meta name="twitter:description" content={seo.description} />
       <meta name="twitter:image" content={seo.image} />
-
-      <meta name="google-site-verification" content="DCl7VAf9tcz6eD9gb67NfkNnJ1PKRNcg8qQiwpbx9Lk" />
-    </Helmet>
+    </>
   );
 };
 
@@ -70,10 +66,12 @@ Head.propTypes = {
   title: PropTypes.string,
   description: PropTypes.string,
   image: PropTypes.string,
+  pathname: PropTypes.string,
 };
 
 Head.defaultProps = {
   title: null,
   description: null,
   image: null,
+  pathname: '/',
 };

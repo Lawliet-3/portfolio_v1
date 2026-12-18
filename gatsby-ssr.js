@@ -4,4 +4,13 @@
  * See: https://www.gatsbyjs.org/docs/ssr-apis/
  */
 
- // You can delete this file if you're not using it
+const React = require('react');
+
+exports.onRenderBody = ({ setHtmlAttributes, setHeadComponents }) => {
+  setHtmlAttributes({ lang: 'en' });
+  setHeadComponents([
+    <noscript key="noscript-loader-fallback">
+      <style>{`.loader { display: none !important; } body.hidden { overflow: visible !important; }`}</style>
+    </noscript>,
+  ]);
+};

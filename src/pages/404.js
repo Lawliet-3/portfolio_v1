@@ -1,16 +1,27 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link } from 'gatsby';
-import { Helmet } from 'react-helmet';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
 import PropTypes from 'prop-types';
-import styled from 'styled-components';
-import { navDelay } from '@utils';
-import { Layout } from '@components';
-import { usePrefersReducedMotion } from '@hooks';
+import styled, { keyframes } from 'styled-components';
+import { Layout, Head as SiteHead } from '@components';
+
+const fadeUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
 
 const StyledMainContainer = styled.main`
   ${({ theme }) => theme.mixins.flexCenter};
   flex-direction: column;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ${fadeUp} 500ms var(--easing) both;
+  }
 `;
 const StyledTitle = styled.h1`
   color: var(--green);
@@ -27,47 +38,29 @@ const StyledHomeButton = styled(Link)`
   margin-top: 40px;
 `;
 
-const NotFoundPage = ({ location }) => {
-  const [isMounted, setIsMounted] = useState(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const timeout = setTimeout(() => setIsMounted(true), navDelay);
-    return () => clearTimeout(timeout);
-  }, []);
-
-  const content = (
+const NotFoundPage = ({ location }) => (
+  <Layout location={location}>
     <StyledMainContainer className="fillHeight">
       <StyledTitle>404</StyledTitle>
       <StyledSubtitle>Page Not Found</StyledSubtitle>
       <StyledHomeButton to="/">Go Home</StyledHomeButton>
     </StyledMainContainer>
-  );
-
-  return (
-    <Layout location={location}>
-      <Helmet title="Page Not Found" />
-
-      {prefersReducedMotion ? (
-        <>{content}</>
-      ) : (
-        <TransitionGroup component={null}>
-          {isMounted && (
-            <CSSTransition timeout={500} classNames="fadeup">
-              {content}
-            </CSSTransition>
-          )}
-        </TransitionGroup>
-      )}
-    </Layout>
-  );
-};
+  </Layout>
+);
 
 NotFoundPage.propTypes = {
+  location: PropTypes.object.isRequired,
+};
+
+export const Head = ({ location }) => (
+  <SiteHead
+    title="Page Not Found"
+    description="The page you are looking for could not be found."
+    pathname={location.pathname}
+  />
+);
+
+Head.propTypes = {
   location: PropTypes.object.isRequired,
 };
 

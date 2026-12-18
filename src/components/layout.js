@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { withPrefix } from 'gatsby';
 import PropTypes from 'prop-types';
 import styled, { ThemeProvider } from 'styled-components';
-import { Head, Loader, Nav, Social, Email, Footer } from '@components';
+import { Loader, Nav, Social, Email, Footer } from '@components';
 import { GlobalStyle, theme } from '@styles';
 
 const StyledContent = styled.div`
@@ -10,71 +11,68 @@ const StyledContent = styled.div`
   min-height: 100vh;
 `;
 
+const normalizePath = pathname => pathname.replace(/\/+$/, '') || '/';
+
 const Layout = ({ children, location }) => {
-  const isHome = location.pathname === '/' || location.pathname === '/portfolio_v1/';
+  const isHome =
+    normalizePath(location.pathname) === '/' ||
+    normalizePath(location.pathname) === normalizePath(withPrefix('/'));
   const [isLoading, setIsLoading] = useState(isHome);
 
-  // Sets target="_blank" rel="noopener noreferrer" on external links
-  const handleExternalLinks = () => {
-    const allLinks = Array.from(document.querySelectorAll('a'));
-    if (allLinks.length > 0) {
-      allLinks.forEach(link => {
-        if (link.host !== window.location.host) {
-          link.setAttribute('rel', 'noopener noreferrer');
-          link.setAttribute('target', '_blank');
-        }
-      });
-    }
-  };
+  const handleFinishLoading = useCallback(() => {
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle('hidden', isLoading && isHome);
+    return () => {
+      document.body.classList.remove('hidden');
+    };
+  }, [isLoading, isHome]);
 
   useEffect(() => {
     if (isLoading) {
-      return;
+      return undefined;
     }
 
     if (location.hash) {
-      const id = location.hash.substring(1); // location.hash without the '#'
-      setTimeout(() => {
+      const id = location.hash.substring(1);
+      const timer = setTimeout(() => {
         const el = document.getElementById(id);
         if (el) {
           el.scrollIntoView();
           el.focus();
         }
       }, 0);
+      return () => clearTimeout(timer);
     }
 
-    handleExternalLinks();
-  }, [isLoading]);
+    return undefined;
+  }, [isLoading, location.hash]);
 
   return (
-    <>
-      <Head />
+    <div id="root">
+      <ThemeProvider theme={theme}>
+        <GlobalStyle />
 
-      <div id="root">
-        <ThemeProvider theme={theme}>
-          <GlobalStyle />
+        <a className="skip-to-content" href="#content">
+          Skip to Content
+        </a>
 
-          <a className="skip-to-content" href="#content">
-            Skip to Content
-          </a>
+        {isLoading && isHome && <Loader finishLoading={handleFinishLoading} />}
 
-          {isLoading && isHome ? (
-            <Loader finishLoading={() => setIsLoading(false)} />
-          ) : (
-            <StyledContent>
-              <Nav isHome={isHome} />
-              <Social isHome={isHome} />
-              <Email isHome={isHome} />
+        <StyledContent>
+          <Nav isHome={isHome} />
+          <Social isHome={isHome} />
+          <Email isHome={isHome} />
 
-              <div id="content">
-                {children}
-                <Footer />
-              </div>
-            </StyledContent>
-          )}
-        </ThemeProvider>
-      </div>
-    </>
+          <div id="content">
+            {children}
+            <Footer />
+          </div>
+        </StyledContent>
+      </ThemeProvider>
+    </div>
   );
 };
 

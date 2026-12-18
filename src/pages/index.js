@@ -1,11 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import styled from 'styled-components';
-import { Layout, Hero, About, Jobs, Projects, Contact } from '@components';
+import { Layout, Head as SiteHead, Hero, About, Jobs, Projects, Contact } from '@components';
 
-const StyledMainContainer = styled.main`
-  counter-reset: section;
-`;
+const StyledMainContainer = styled.main``;
 
 const IndexPage = ({ location }) => (
   <Layout location={location}>
@@ -20,6 +18,12 @@ const IndexPage = ({ location }) => (
 );
 
 IndexPage.propTypes = {
+  location: PropTypes.object.isRequired,
+};
+
+export const Head = ({ location }) => <SiteHead pathname={location.pathname} />;
+
+Head.propTypes = {
   location: PropTypes.object.isRequired,
 };
 
