@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
+import React from 'react';
 import styled from 'styled-components';
 import { Icon } from '@components/icons';
 import { socialMedia } from '@config';
@@ -40,28 +39,41 @@ const StyledSocialLinks = styled.div`
   }
 `;
 
+const StyledCredit = styled.div`
+  color: var(--light-slate);
+  font-family: var(--font-mono);
+  font-size: var(--fz-xxs);
+  line-height: 1.5;
 
+  a {
+    padding: 4px 0;
+  }
+`;
 
-const Footer = () => {
+const Footer = () => (
+  <StyledFooter>
+    <StyledSocialLinks>
+      <ul>
+        {socialMedia &&
+          socialMedia.map(({ name, url }, i) => (
+            <li key={i}>
+              <a href={url} aria-label={name} target="_blank" rel="noopener noreferrer">
+                <Icon name={name} />
+              </a>
+            </li>
+          ))}
+      </ul>
+    </StyledSocialLinks>
 
-  return (
-    <StyledFooter>
-      <StyledSocialLinks>
-        <ul>
-          {socialMedia &&
-            socialMedia.map(({ name, url }, i) => (
-              <li key={i}>
-                <a href={url} aria-label={name}>
-                  <Icon name={name} />
-                </a>
-              </li>
-            ))}
-        </ul>
-      </StyledSocialLinks>
-    </StyledFooter>
-  );
-};
-
-
+    <StyledCredit>
+      <div>Built by Kaung Khant Kyaw</div>
+      <div>
+        <a href="https://github.com/bchiang7/v4" target="_blank" rel="noopener noreferrer">
+          Design adapted from Brittany Chiang
+        </a>
+      </div>
+    </StyledCredit>
+  </StyledFooter>
+);
 
 export default Footer;

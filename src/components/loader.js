@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import { Helmet } from 'react-helmet';
+import React, { useState, useEffect, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import anime from 'animejs';
 import styled from 'styled-components';
@@ -39,27 +38,27 @@ const StyledLoader = styled.div`
 const Loader = ({ finishLoading }) => {
   const [isMounted, setIsMounted] = useState(false);
 
-  const animate = () => {
+  const animate = useCallback(() => {
     const loader = anime.timeline({
       complete: () => finishLoading(),
     });
 
     loader
       .add({
-        targets: '#logo path',
+        targets: '#loader-logo path',
         delay: 300,
         duration: 1500,
         easing: 'easeInOutQuart',
         strokeDashoffset: [anime.setDashoffset, 0],
       })
       .add({
-        targets: '#logo #K',
+        targets: '#loader-logo #K',
         duration: 700,
         easing: 'easeInOutQuart',
         opacity: 1,
       })
       .add({
-        targets: '#logo',
+        targets: '#loader-logo',
         delay: 500,
         duration: 300,
         easing: 'easeInOutQuart',
@@ -73,20 +72,27 @@ const Loader = ({ finishLoading }) => {
         opacity: 0,
         zIndex: -1,
       });
-  };
+  }, [finishLoading]);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finishLoading();
+      return undefined;
+    }
+
     const timeout = setTimeout(() => {
       setIsMounted(true);
       animate();
     }, 10);
-    return () => clearTimeout(timeout);
-  }, []);
+
+    return () => {
+      clearTimeout(timeout);
+      anime.remove(['#loader-logo path', '#loader-logo #K', '#loader-logo', '.loader']);
+    };
+  }, [animate, finishLoading]);
 
   return (
-    <StyledLoader className="loader" isMounted={isMounted}>
-      <Helmet bodyAttributes={{ class: `hidden` }} />
-
+    <StyledLoader className="loader" isMounted={isMounted} aria-hidden="true">
       <div className="logo-wrapper">
         <IconLoader />
       </div>

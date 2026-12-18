@@ -1,8 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
-import styled from 'styled-components';
-import { navDelay, loaderDelay } from '@utils';
-import { usePrefersReducedMotion } from '@hooks';
+import React from 'react';
+import { Link } from 'gatsby';
+import styled, { keyframes } from 'styled-components';
+
+const fadeUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
 
 const StyledHeroSection = styled.section`
   ${({ theme }) => theme.mixins.flexCenter};
@@ -15,6 +24,12 @@ const StyledHeroSection = styled.section`
   @media (max-height: 700px) and (min-width: 700px), (max-width: 360px) {
     height: auto;
     padding-top: var(--nav-height);
+  }
+
+  .hero-item {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: ${fadeUp} 0.5s var(--easing) both;
+    }
   }
 
   h1 {
@@ -47,52 +62,33 @@ const StyledHeroSection = styled.section`
 `;
 
 const Hero = () => {
-  const [isMounted, setIsMounted] = useState(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const timeout = setTimeout(() => setIsMounted(true), navDelay);
-    return () => clearTimeout(timeout);
-  }, []);
-
   const one = <h1>Hi, my name is</h1>;
   const two = <h2 className="big-heading">Kaung Khant Kyaw.</h2>;
   const three = (
     <h3 className="big-heading">I craft smart tools that learn, predict, and improve.</h3>
   );
   const four = (
-    <>
-      <p>
-        I'm an aspiring Machine Learning Engineer & Full-Stack Developer who loves building smart systems that
-        actually work. Right now, I'm diving into MLOps — making sure ML projects don't break the
-        moment they go live.
-      </p>
-    </>
+    <p>
+      I'm an aspiring Machine Learning Engineer &amp; Full-Stack Developer who loves building smart
+      systems that actually work. Right now, I'm diving into MLOps — making sure ML projects don't
+      break the moment they go live.
+    </p>
   );
-  const items = [one, two, three, four];
+  const five = (
+    <Link className="email-link" to="/#projects">
+      Check out my projects
+    </Link>
+  );
+
+  const items = [one, two, three, four, five];
 
   return (
     <StyledHeroSection>
-      {prefersReducedMotion ? (
-        <>
-          {items.map((item, i) => (
-            <div key={i}>{item}</div>
-          ))}
-        </>
-      ) : (
-        <TransitionGroup component={null}>
-          {isMounted &&
-            items.map((item, i) => (
-              <CSSTransition key={i} classNames="fadeup" timeout={loaderDelay}>
-                <div style={{ transitionDelay: `${i + 1}00ms` }}>{item}</div>
-              </CSSTransition>
-            ))}
-        </TransitionGroup>
-      )}
+      {items.map((item, i) => (
+        <div key={i} className="hero-item" style={{ animationDelay: `${(i + 1) * 100}ms` }}>
+          {item}
+        </div>
+      ))}
     </StyledHeroSection>
   );
 };

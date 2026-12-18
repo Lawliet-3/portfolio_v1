@@ -21,11 +21,6 @@ const StyledContactSection = styled.section`
     font-size: var(--fz-md);
     font-weight: 400;
 
-    &:before {
-      bottom: 0;
-      font-size: var(--fz-sm);
-    }
-
     &:after {
       display: none;
     }
@@ -46,12 +41,12 @@ const Contact = () => {
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
     sr.reveal(revealContainer.current, srConfig());
-  }, []);
+  }, [prefersReducedMotion]);
 
   return (
     <StyledContactSection id="contact" ref={revealContainer}>
@@ -60,8 +55,8 @@ const Contact = () => {
       <h2 className="title">Get In Touch</h2>
 
       <p>
-        I'm currently looking for any new opportunities.
-        Whether you have a question or just want to say hi, I'll try my best to get back to you!
+        I'm currently looking for any new opportunities. Whether you have a question or just want to
+        say hi, I'll try my best to get back to you!
       </p>
 
       <a className="email-link" href={`mailto:${email}`}>

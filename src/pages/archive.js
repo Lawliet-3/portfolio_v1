@@ -1,11 +1,10 @@
 import React, { useRef, useEffect } from 'react';
 import { graphql } from 'gatsby';
 import PropTypes from 'prop-types';
-import { Helmet } from 'react-helmet';
 import styled from 'styled-components';
 import { srConfig } from '@config';
 import sr from '@utils/sr';
-import { Layout } from '@components';
+import { Layout, Head as SiteHead } from '@components';
 import { Icon } from '@components/icons';
 import { usePrefersReducedMotion } from '@hooks';
 
@@ -131,25 +130,28 @@ const StyledTableContainer = styled.div`
 
 const ArchivePage = ({ location, data }) => {
   const projects = data.allMarkdownRemark.edges;
+  const hasCompany = projects.some(({ node }) => Boolean(node.frontmatter?.company));
   const revealTitle = useRef(null);
   const revealTable = useRef(null);
   const revealProjects = useRef([]);
   const prefersReducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
     sr.reveal(revealTitle.current, srConfig());
     sr.reveal(revealTable.current, srConfig(200, 0));
-    revealProjects.current.forEach((ref, i) => sr.reveal(ref, srConfig(i * 10)));
-  }, []);
+    revealProjects.current.forEach((ref, i) => {
+      if (ref) {
+        sr.reveal(ref, srConfig(i * 10));
+      }
+    });
+  }, [prefersReducedMotion]);
 
   return (
     <Layout location={location}>
-      <Helmet title="Archive" />
-
       <main>
         <header ref={revealTitle}>
           <h1 className="big-heading">Archive</h1>
@@ -162,7 +164,7 @@ const ArchivePage = ({ location, data }) => {
               <tr>
                 <th>Year</th>
                 <th>Title</th>
-                <th className="hide-on-mobile">Made at</th>
+                {hasCompany && <th className="hide-on-mobile">Made at</th>}
                 <th className="hide-on-mobile">Built with</th>
                 <th>Link</th>
               </tr>
@@ -177,17 +179,18 @@ const ArchivePage = ({ location, data }) => {
 
                       <td className="title">{title}</td>
 
-                      <td className="company hide-on-mobile">
-                        {company ? <span>{company}</span> : <span>—</span>}
-                      </td>
+                      {hasCompany && (
+                        <td className="company hide-on-mobile">
+                          {company ? <span>{company}</span> : <span>—</span>}
+                        </td>
+                      )}
 
                       <td className="tech hide-on-mobile">
                         {tech?.length > 0 &&
-                          tech.map((item, i) => (
-                            <span key={i}>
+                          tech.map((item, j) => (
+                            <span key={j}>
                               {item}
-                              {''}
-                              {i !== tech.length - 1 && <span className="separator">&middot;</span>}
+                              {j !== tech.length - 1 && <span className="separator">&middot;</span>}
                             </span>
                           ))}
                       </td>
@@ -195,12 +198,22 @@ const ArchivePage = ({ location, data }) => {
                       <td className="links">
                         <div>
                           {external && (
-                            <a href={external} aria-label="External Link">
+                            <a
+                              href={external}
+                              aria-label="External Link"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               <Icon name="External" />
                             </a>
                           )}
                           {github && (
-                            <a href={github} aria-label="GitHub Link">
+                            <a
+                              href={github}
+                              aria-label="GitHub Link"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               <Icon name="GitHub" />
                             </a>
                           )}
@@ -216,9 +229,22 @@ const ArchivePage = ({ location, data }) => {
     </Layout>
   );
 };
+
 ArchivePage.propTypes = {
   location: PropTypes.object.isRequired,
   data: PropTypes.object.isRequired,
+};
+
+export const Head = ({ location }) => (
+  <SiteHead
+    title="Archive"
+    description="A list of projects and tools built by Kaung Khant Kyaw."
+    pathname={location.pathname}
+  />
+);
+
+Head.propTypes = {
+  location: PropTypes.object.isRequired,
 };
 
 export default ArchivePage;
@@ -227,7 +253,7 @@ export const pageQuery = graphql`
   {
     allMarkdownRemark(
       filter: { fileAbsolutePath: { regex: "/content/projects/" } }
-      sort: { fields: [frontmatter___date], order: DESC }
+      sort: { frontmatter: { date: DESC } }
     ) {
       edges {
         node {

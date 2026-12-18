@@ -15,7 +15,7 @@ module.exports = {
       url: 'https://www.linkedin.com/in/kaung-khant-kyaw/',
     },
     {
-      name: 'Twitter',
+      name: 'X',
       url: 'https://x.com/whizz21k',
     },
     {
